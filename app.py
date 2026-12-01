@@ -14,10 +14,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Load our three FTC datasets
 folder = Path(__file__).parent
-
-# Create a database for anonymous user feedback
 db_path = folder / "feedback.db"
 
 with sqlite3.connect(db_path) as conn:
@@ -31,13 +28,124 @@ with sqlite3.connect(db_path) as conn:
         )
     """)
 
-
 age = pd.read_csv(folder / "ftc_age_2024_transcribed.csv")
 scams = pd.read_csv(folder / "ftc_scam_categories_2024_transcribed.csv")
 trends = pd.read_csv(folder / "ftc_yearly_fraud_2001_2024_transcribed.csv")
 
-# Create the navigation menu
-st.sidebar.title("🛡️ ScamWatch")
+# Global ScamWatch styling
+st.markdown("""
+<style>
+[data-testid="stAppViewContainer"] {
+    background: #8190bf;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+[data-testid="stSidebar"] {
+    background: #0d2361;
+}
+
+[data-testid="stSidebar"] * {
+    color: #f4f7ff;
+}
+
+[data-testid="stSidebar"] hr {
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.block-container {
+    max-width: 1150px;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+h1, h2, h3 {
+    color: #102653;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.home-title {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3.1rem;
+    margin: 0.2rem 0 0.3rem 0;
+    line-height: 1.05;
+}
+
+.home-subtitle {
+    color: #ffffff;
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+}
+
+.dashboard-card {
+    background: #ffffff;
+    color: #102653;
+    border-radius: 18px;
+    padding: 22px 24px;
+    height: 100%;
+    box-shadow: 0 5px 16px rgba(20, 35, 75, 0.08);
+}
+
+.metric-card {
+    background: #ffffff;
+    border-radius: 18px;
+    min-height: 120px;
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+}
+
+.metric-label {
+    color: #53627d;
+    font-size: 0.82rem;
+    margin-bottom: 5px;
+}
+
+.metric-value {
+    color: #102653;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.card-eyebrow {
+    color: #2867b8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+}
+
+.callout {
+    background: #eef1f8;
+    border-left: 4px solid #2872d0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    line-height: 1.5;
+}
+
+.small-text {
+    color: #53627d;
+    font-size: 0.82rem;
+}
+
+.source-footer {
+    color: #f3f6ff;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.55);
+    font-size: 0.78rem;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# Navigation
+st.sidebar.markdown("### 🛡️ ScamWatch")
 st.sidebar.caption("Stay informed. Stay protected.")
 
 page = st.sidebar.radio(
@@ -55,60 +163,143 @@ page = st.sidebar.radio(
     ]
 )
 
+st.sidebar.markdown("---")
+st.sidebar.link_button(
+    "Subscribe to Fraud Updates (RSS)",
+    "https://scamwatch-api-gh5u.onrender.com/rss"
+)
 
-# HOME PAGE
+# Home
 if page == "Home":
 
-    st.title("🛡️ Welcome to ScamWatch")
-    st.subheader("Understand scams. Protect yourself.")
-
-    st.write(
-        "ScamWatch helps college students and older adults "
-        "understand common scams, financial losses, "
-        "and ways to stay safe."
+    st.caption("🛡️  O V E R V I E W")
+    st.markdown(
+        '<div class="home-title">Welcome to ScamWatch</div>',
+        unsafe_allow_html=True
+    )
+    st.markdown(
+        '<div class="home-subtitle">'
+        'Understand scams. Protect yourself. Explore reported fraud '
+        'and practical ways to stay safe.'
+        '</div>',
+        unsafe_allow_html=True
     )
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric("2024 Fraud Reports", "2.6 Million")
-    col2.metric("Reported Money Lost", "$12.5 Billion")
-    col3.metric("Median Financial Loss", "$497")
+    with col1:
+        st.markdown("""
+        <div class="metric-card">
+          <div>
+            <div class="metric-label">2024 fraud reports</div>
+            <div class="metric-value">2.6 Million</div>
+            <div class="small-text">FTC Consumer Sentinel Network</div>
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
 
-    st.divider()
+    with col2:
+        st.markdown("""
+        <div class="metric-card">
+          <div>
+            <div class="metric-label">Reported money lost</div>
+            <div class="metric-value">$12.5 Billion</div>
+            <div class="small-text">2024 reported losses</div>
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
 
-    st.subheader("What did we discover?")
+    with col3:
+        st.markdown("""
+        <div class="metric-card">
+          <div>
+            <div class="metric-label">Median financial loss</div>
+            <div class="metric-value">$497</div>
+            <div class="small-text">Among loss reports</div>
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
 
-    st.info(
-        "Investment scams cause large financial losses, "
-        "even though other scams are reported more often."
-    )
+    st.write("")
+    left, right = st.columns(2)
 
-    st.info(
-        "Younger fraud filers report losing money more often, "
-        "while older adults tend to lose larger amounts."
-    )
+    with left:
+        st.markdown("""
+        <div class="dashboard-card">
+          <div class="card-eyebrow">THE BIGGER PICTURE</div>
+          <h2>What did we discover?</h2>
 
-    st.write(
-        "Use the navigation menu to explore our data "
-        "and learn how to protect yourself."
-    )
+          <div class="callout">
+            Investment scams cause large financial losses, even though
+            other scams are reported more often.
+          </div>
 
-    st.subheader("About Our Project")
-    st.write("COMP 150 — Loyola University Chicago")
-    st.write("Created by Alejandro, Camila, and Samina.")
+          <div class="callout">
+            Younger fraud filers report losing money more often,
+            while older adults tend to lose larger amounts.
+          </div>
 
+          <p class="small-text">
+            Use the navigation to explore the data and learn how to
+            protect yourself.
+          </p>
+        </div>
+        """, unsafe_allow_html=True)
 
-# FRAUD TRENDS PAGE
+    with right:
+        st.markdown("""
+        <div class="dashboard-card">
+          <div class="card-eyebrow">ABOUT THIS PROJECT</div>
+          <h2>Information for safer decisions</h2>
+
+          <p>
+            ScamWatch helps college students and older adults understand
+            common scams, financial losses, and ways to stay safe.
+          </p>
+
+          <p class="small-text">
+            COMP 150 — Loyola University Chicago<br>
+            Created by Alejandro, Camila, and Samina.
+          </p>
+
+          <hr>
+
+          <p class="small-text">
+            Source: FTC Consumer Sentinel Network Data Book 2024.
+          </p>
+
+          <p>
+            <a href="https://www.ftc.gov/reports/consumer-sentinel-network-data-book-2024"
+               target="_blank">
+              View the original FTC report ↗
+            </a>
+          </p>
+
+          <p class="small-text">
+            Data was transcribed from the FTC report. Consumer reports
+            are not independently verified and do not represent every
+            fraud incident.
+          </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="source-footer">
+      Source: FTC Consumer Sentinel Network Data Book 2024.
+      Data was transcribed from the FTC report. Consumer reports are not
+      independently verified and do not represent every fraud incident.
+      ScamWatch provides educational information, not a guarantee of safety.
+    </div>
+    """, unsafe_allow_html=True)
+
+# Fraud Trends
 elif page == "Fraud Trends":
-
     st.title("📈 Fraud Trends")
-
     st.write(
         "Explore how reported fraud has changed "
         "in the United States over time."
     )
 
-    # Let users choose a range of years
     years = st.slider(
         "Select a year range",
         min_value=2001,
@@ -134,9 +325,7 @@ elif page == "Fraud Trends":
     )
 
     st.plotly_chart(fig, use_container_width=True)
-
     st.subheader("What does this mean?")
-
     st.write(
         "Reported fraud has increased over the long term. "
         "However, changes in reporting habits can also "
@@ -146,18 +335,14 @@ elif page == "Fraud Trends":
     if st.checkbox("Show the data"):
         st.dataframe(filtered, hide_index=True)
 
-
-# SCAM CATEGORIES PAGE
+# Scam Categories
 elif page == "Scam Categories":
-
     st.title("📊 Scam Categories")
-
     st.write(
         "Compare common scams and see which ones "
         "cause the greatest financial losses."
     )
 
-    # Let users choose what to compare
     options = {
         "Number of Reports": "reports",
         "Total Financial Loss ($ Millions)": "total_loss_millions",
@@ -170,7 +355,6 @@ elif page == "Scam Categories":
     )
 
     column = options[choice]
-
     sorted_scams = scams.sort_values(column)
 
     fig = px.bar(
@@ -188,7 +372,6 @@ elif page == "Scam Categories":
     )
 
     st.plotly_chart(fig, use_container_width=True)
-
     st.subheader("Key Finding")
 
     st.write(
@@ -200,9 +383,7 @@ elif page == "Scam Categories":
     if st.checkbox("Show the data"):
         st.dataframe(scams, hide_index=True)
 
-
     st.divider()
-
     st.subheader("Which Scam Categories Are Increasing?")
 
     history = pd.read_csv(
@@ -241,12 +422,7 @@ elif page == "Scam Categories":
     st.plotly_chart(fig, use_container_width=True)
 
     change = selected_history["Change (%)"].iloc[0]
-
-    st.metric(
-        "Change from 2022 to 2024",
-        f"{change:+.2f}%"
-    )
-
+    st.metric("Change from 2022 to 2024", f"{change:+.2f}%")
     st.dataframe(history, hide_index=True)
 
     st.caption(
@@ -256,12 +432,9 @@ elif page == "Scam Categories":
         "may affect comparisons."
     )
 
-
-# AGE GROUPS PAGE
+# Age Groups
 elif page == "Age Groups":
-
     st.title("👥 Scams and Age Groups")
-
     st.write(
         "Explore how fraud affects younger "
         "and older adults differently."
@@ -277,12 +450,10 @@ elif page == "Age Groups":
     ].iloc[0]
 
     col1, col2 = st.columns(2)
-
     col1.metric(
         "Reports Involving Money Loss",
         f"{selected['percent_reporting_loss']}%"
     )
-
     col2.metric(
         "Median Financial Loss",
         f"${selected['median_loss_usd']:,.0f}"
@@ -299,7 +470,6 @@ elif page == "Age Groups":
         },
         color_discrete_sequence=["orange"]
     )
-
     fig1.update_yaxes(range=[0, 100])
 
     fig2 = px.bar(
@@ -314,32 +484,26 @@ elif page == "Age Groups":
     )
 
     col1, col2 = st.columns(2)
-
     col1.plotly_chart(fig1, use_container_width=True)
     col2.plotly_chart(fig2, use_container_width=True)
 
     st.subheader("Key Finding")
-
     st.write(
         "Younger people who file fraud reports "
         "report losing money more often. "
         "However, older adults tend to lose "
         "larger amounts of money."
     )
-
     st.caption(
         "Age information was available for only "
         "45% of fraud reports in 2024."
     )
 
-
-# SAFETY TIPS PAGE
+# Safety Tips
 elif page == "Safety Tips":
-
     st.title("🔒 How to Stay Safe")
 
     st.subheader("Tips for College Students")
-
     st.markdown("""
 - Be careful with job offers that sound too good to be true.
 - Never pay money to get a job.
@@ -349,7 +513,6 @@ elif page == "Safety Tips":
     """)
 
     st.subheader("Tips for Older Adults")
-
     st.markdown("""
 - Be careful with unexpected phone calls.
 - Verify requests for money with family members.
@@ -359,17 +522,14 @@ elif page == "Safety Tips":
     """)
 
     st.subheader("Useful Resources")
-
     st.link_button(
         "Report Fraud to the FTC",
         "https://reportfraud.ftc.gov/"
     )
-
     st.link_button(
         "FTC Consumer Advice",
         "https://consumer.ftc.gov/"
     )
-
     st.link_button(
         "Visit the Reddit Scam Community",
         "https://www.reddit.com/r/Scams/"
@@ -380,12 +540,9 @@ elif page == "Safety Tips":
         "fraud reporting service. Never post private information."
     )
 
-
-# SCAM CHECKER PAGE
+# Scam Checker
 elif page == "Scam Checker":
-
     st.title("💬 Scam Checker")
-
     st.write(
         "Describe a suspicious message or situation. "
         "Our tool will look for common scam warning signs."
@@ -398,10 +555,10 @@ elif page == "Scam Checker":
 
     message = st.text_area(
         "Describe the suspicious situation:",
-        placeholder="Someone asked me to pay with gift cards..."
+        placeholder="Someone asked me to pay with gift cards...",
+        key="keyword_message"
     )
 
-    # Common scam warning signs
     warning_signs = {
         "gift card": "Requests for gift card payments.",
         "urgent": "Pressure to act quickly.",
@@ -416,20 +573,17 @@ elif page == "Scam Checker":
     }
 
     if st.button("Check for Warning Signs"):
-
         if not message.strip():
             st.warning("Please describe a situation first.")
-
         else:
-            matches = []
-
-            for keyword, explanation in warning_signs.items():
-                if keyword in message.lower():
-                    matches.append(explanation)
+            matches = [
+                explanation
+                for keyword, explanation in warning_signs.items()
+                if keyword in message.lower()
+            ]
 
             if matches:
                 st.warning("Potential scam warning signs found:")
-
                 for match in matches:
                     st.write("• " + match)
 
@@ -437,7 +591,6 @@ elif page == "Scam Checker":
                     "Avoid sending money or personal information "
                     "until you independently verify the request."
                 )
-
             else:
                 st.info(
                     "No listed warning signs were detected. "
@@ -454,12 +607,69 @@ elif page == "Scam Checker":
         "https://www.reddit.com/r/Scams/"
     )
 
+    st.divider()
+    st.header("AI-Powered Spam Detector")
 
-# SCAM QUIZ PAGE
+    st.write(
+        "Our machine learning model analyzes messages "
+        "and predicts whether they are spam or legitimate."
+    )
+    st.info("Do not enter passwords or personal information.")
+
+    ai_message = st.text_area(
+        "Enter a message to analyze:",
+        key="ai_message"
+    )
+
+    if st.button("Analyze with AI"):
+        if ai_message.strip():
+            try:
+                response = requests.post(
+                    "https://scamwatch-api-gh5u.onrender.com/predict",
+                    json={"message": ai_message},
+                    timeout=90
+                )
+                response.raise_for_status()
+                result = response.json()
+                prediction = result["prediction"]
+                probability = result["spam_probability"]
+            except requests.RequestException:
+                st.error("API unavailable. Please try again.")
+                st.stop()
+
+            if prediction == "spam":
+                st.error("Warning: Potential spam detected!")
+            else:
+                st.success("Message classified as non-spam.")
+
+            st.metric(
+                "Estimated Spam Probability",
+                f"{probability:.1%}"
+            )
+        else:
+            st.warning("Please enter a message.")
+
+    st.subheader("Machine Learning Model Performance")
+
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Accuracy", f"{accuracy:.1%}")
+    col2.metric("Precision", f"{precision:.1%}")
+    col3.metric("Recall", f"{recall:.1%}")
+    col4.metric("F1 Score", f"{f1:.1%}")
+
+    st.caption(
+        "Trained using the UCI SMS Spam Collection dataset. "
+        "80% training data and 20% held-out testing data."
+    )
+
+    st.warning(
+        "This model detects spam patterns, not confirmed fraud. "
+        "A non-spam prediction does not guarantee safety."
+    )
+
+# Scam Quiz
 elif page == "Scam Quiz":
-
     st.title("🧠 Scam Awareness Quiz")
-
     st.write(
         "Test your knowledge and see how well "
         "you can recognize common scams."
@@ -508,37 +718,28 @@ elif page == "Scam Quiz":
 
     answers = []
 
-    # Display all quiz questions
     with st.form("scam_quiz"):
-
         for i, (question, options, correct) in enumerate(questions):
-
             answer = st.radio(
                 f"{i + 1}. {question}",
                 options,
                 index=None,
                 key=f"quiz_{i}"
             )
-
             answers.append(answer)
 
         submitted = st.form_submit_button("Submit Answers")
 
-    # Calculate and display the score
     if submitted:
-
         if None in answers:
             st.warning("Please answer all questions.")
-
         else:
             score = 0
 
             for i, (question, options, correct) in enumerate(questions):
-
                 if answers[i] == options[correct]:
                     score += 1
                     st.success(f"Question {i + 1}: Correct!")
-
                 else:
                     st.error(
                         f"Question {i + 1}: Correct answer: "
@@ -551,32 +752,13 @@ elif page == "Scam Quiz":
             if score == 5:
                 st.balloons()
                 st.success("Excellent! You know your scam warning signs.")
-
             elif score >= 3:
                 st.info("Good job! Keep learning about scams.")
-
             else:
                 st.warning("Visit our Safety Tips page to learn more.")
 
-# Source and data limitations
-st.divider()
-
-st.caption(
-    "Source: FTC Consumer Sentinel Network Data Book 2024."
-)
-
-st.markdown(
-    "[View the original FTC report]"
-    "(https://www.ftc.gov/reports/"
-    "consumer-sentinel-network-data-book-2024)"
-)
-
-st.caption(
-    "Data was transcribed from the FTC report. "
-    "Consumer reports are not independently verified "
-    "and do not represent every fraud incident."
-)
-if page == "User Feedback":
+# User Feedback
+elif page == "User Feedback":
     st.title("User Feedback")
     st.write("Help us improve ScamWatch!")
 
@@ -590,7 +772,12 @@ if page == "User Feedback":
     )
 
     with st.form("feedback_form"):
-        rating = st.slider("How would you rate ScamWatch?", 1, 5, 5)
+        rating = st.slider(
+            "How would you rate ScamWatch?",
+            1,
+            5,
+            5
+        )
 
         helpful = st.radio(
             "Was ScamWatch helpful?",
@@ -600,7 +787,8 @@ if page == "User Feedback":
         comments = st.text_area("Suggestions for improvement")
 
         consent = st.checkbox(
-            "I agree to have my feedback stored and shared anonymously for this class project."
+            "I agree to have my feedback stored and shared anonymously "
+            "for this class project."
         )
 
         submitted = st.form_submit_button("Submit Feedback")
@@ -609,10 +797,10 @@ if page == "User Feedback":
             if consent:
                 with sqlite3.connect(db_path) as conn:
                     conn.execute(
-                        "INSERT INTO feedback (rating, helpful, comments) VALUES (?, ?, ?)",
+                        "INSERT INTO feedback "
+                        "(rating, helpful, comments) VALUES (?, ?, ?)",
                         (rating, helpful, comments)
                     )
-
                 st.success("Thank you for your feedback!")
             else:
                 st.warning("Please provide consent before submitting.")
@@ -640,70 +828,12 @@ if page == "User Feedback":
 
     col3.metric(
         "Found Helpful",
-        f"{helpful_count / total * 100:.0f}%" if total > 0 else "N/A"
+        f"{helpful_count / total * 100:.0f}%"
+        if total > 0 else "N/A"
     )
 
-
-if page == "Scam Checker":
-    st.divider()
-    st.header("AI-Powered Spam Detector")
-
-    st.write(
-        "Our machine learning model analyzes messages "
-        "and predicts whether they are spam or legitimate."
-    )
-
-    st.info("Do not enter passwords or personal information.")
-
-    ai_message = st.text_area(
-        "Enter a message to analyze:",
-        key="ai_message"
-    )
-
-    if st.button("Analyze with AI"):
-        if ai_message.strip():
-            try:
-                response = requests.post(
-                    "https://scamwatch-api-gh5u.onrender.com/predict",
-                    json={"message": ai_message},
-                    timeout=90
-                )
-                response.raise_for_status()
-                result = response.json()
-                prediction = result["prediction"]
-                probability = result["spam_probability"]
-            except requests.RequestException:
-                st.error("API unavailable. Please try again.")
-                st.stop()
-
-            if prediction == "spam":
-                st.error("Warning: Potential spam detected!")
-            else:
-                st.success("Message classified as non-spam.")
-
-            st.metric("Estimated Spam Probability", f"{probability:.1%}")
-        else:
-            st.warning("Please enter a message.")
-
-    st.subheader("Machine Learning Model Performance")
-
-    col1, col2, col3, col4 = st.columns(4)
-
-    col1.metric("Accuracy", f"{accuracy:.1%}")
-    col2.metric("Precision", f"{precision:.1%}")
-    col3.metric("Recall", f"{recall:.1%}")
-    col4.metric("F1 Score", f"{f1:.1%}")
-
-    st.caption(
-        "Trained using the UCI SMS Spam Collection dataset. "
-        "80% training data and 20% held-out testing data."
-    )
-
-    st.warning(
-        "This model detects spam patterns, not confirmed fraud. "
-        "A non-spam prediction does not guarantee safety."
-    )
-if page == "Live Fraud Reports":
+# Live Fraud Reports
+elif page == "Live Fraud Reports":
     st.title("Live Fraud Reports")
 
     st.write(
@@ -741,7 +871,6 @@ if page == "Live Fraud Reports":
                 .value_counts()
                 .reset_index()
             )
-
             product_counts.columns = ["Product", "Reports"]
 
             fig = px.bar(
@@ -757,21 +886,32 @@ if page == "Live Fraud Reports":
             "Data is scheduled to update daily "
             "through GitHub Actions."
         )
-
     else:
         st.warning("Live data is not available yet.")
 
     st.caption(
         "Source: Consumer Financial Protection Bureau (CFPB)."
     )
-
     st.warning(
         "These are consumer-reported complaints, "
         "not independently verified fraud cases. "
         "This sample does not represent all fraud incidents."
     )
-st.sidebar.markdown("---")
-st.sidebar.link_button(
-    "Subscribe to Fraud Updates (RSS)",
-    "https://scamwatch-api-gh5u.onrender.com/rss"
+
+st.divider()
+
+st.caption(
+    "Source: FTC Consumer Sentinel Network Data Book 2024."
+)
+
+st.markdown(
+    "[View the original FTC report]"
+    "(https://www.ftc.gov/reports/"
+    "consumer-sentinel-network-data-book-2024)"
+)
+
+st.caption(
+    "Data was transcribed from the FTC report. "
+    "Consumer reports are not independently verified "
+    "and do not represent every fraud incident."
 )
